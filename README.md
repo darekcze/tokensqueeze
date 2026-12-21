@@ -246,6 +246,8 @@ git config --local core.hooksPath .githooks
 
 On Windows, the virtual environment's interpreter is `.venv-ci/Scripts/python.exe`. If your clone uses a hook manager, invoke `.githooks/pre-commit` from it. These tests use the built-in tokenizer and the in-process API test client. Run `.venv-ci/bin/python -I -B scripts/ci/run-offline-tests.py` for a check of the working copy.
 
+GitHub Actions checks pushes in a disposable Linux guest. The Python and API suite uses the exact pushed revision mounted read-only and runs with loopback networking only.
+
 ---
 
 ## Roadmap

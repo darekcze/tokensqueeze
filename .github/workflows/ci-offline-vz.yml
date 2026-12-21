@@ -1,0 +1,34 @@
+name: Isolated Python and API tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tokensqueeze-offline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-tests:
+    if: github.repository == 'darekcze/tokensqueeze' && github.event.repository.fork == false
+    runs-on: ${{ format('dc4i-public-tokensqueeze-vz-{0}-{1}', github.run_id, github.run_attempt) }}
+    timeout-minutes: 6
+    steps:
+      - name: Verify the exact pushed Python and API tests offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0
+          checkout=$(mktemp -d "$RUNNER_TEMP/tokensqueeze.XXXXXX")
+          git -C "$checkout" init --quiet
+          git -C "$checkout" fetch --quiet --depth=1 --no-tags https://github.com/darekcze/tokensqueeze.git "$GITHUB_SHA"
+          test "$(git -C "$checkout" rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git -C "$checkout" checkout --quiet --detach FETCH_HEAD
+          /usr/bin/python3 -m venv "$checkout/.venv-ci"
+          "$checkout/.venv-ci/bin/python" -m pip --isolated install --disable-pip-version-check \
+            --only-binary=:all: --require-hashes --index-url https://pypi.org/simple \
+            -r "$checkout/scripts/ci/requirements.lock"
+          bash "$checkout/scripts/ci/run-in-guest.sh" "$checkout" "$checkout/.venv-ci" "$GITHUB_SHA"
