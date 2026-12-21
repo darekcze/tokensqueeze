@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(git rev-parse --show-toplevel)
+python="$root/.venv-ci/bin/python"
+if [[ ! -x "$python" ]]; then
+    python="$root/.venv-ci/Scripts/python.exe"
+fi
+if [[ ! -x "$python" ]]; then
+    printf 'Create .venv-ci and install scripts/ci/requirements.lock before committing.\n' >&2
+    exit 2
+fi
+
+stage=$(mktemp -d)
+trap 'rm -rf -- "$stage"' EXIT
+git -C "$root" checkout-index --all --prefix="$stage/"
+"$python" -I -B "$stage/scripts/ci/run-offline-tests.py"

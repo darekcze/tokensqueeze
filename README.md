@@ -236,6 +236,18 @@ make sample-validate  # quick fidelity check on 3 bundled prompts
 make vscode-build     # compile the VS Code extension (needs Node.js)
 ```
 
+Ordinary commits can run the staged Python and API tests in a dedicated test environment. Set it up once with Python 3.11 or later and Bash.
+
+```bash
+python3 -m venv .venv-ci
+.venv-ci/bin/python -m pip install --only-binary=:all: --require-hashes -r scripts/ci/requirements.lock
+git config --local core.hooksPath .githooks
+```
+
+On Windows, the virtual environment's interpreter is `.venv-ci/Scripts/python.exe`. If your clone uses a hook manager, invoke `.githooks/pre-commit` from it. These tests use the built-in tokenizer and the in-process API test client. Run `.venv-ci/bin/python -I -B scripts/ci/run-offline-tests.py` for a check of the working copy.
+
+GitHub Actions checks pushes in a disposable Linux guest. The Python and API suite uses the exact pushed revision mounted read-only and runs with loopback networking only.
+
 ---
 
 ## Roadmap
