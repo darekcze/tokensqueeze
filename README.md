@@ -248,6 +248,8 @@ On Windows, the virtual environment's interpreter is `.venv-ci/Scripts/python.ex
 
 GitHub Actions checks pushes in a disposable Linux guest. The Python and API suite uses the exact pushed revision mounted read-only and runs with loopback networking only.
 
+The required GitHub check is named `offline-tests`. Open that check from the pull request to see the commit it tested and the result of the Python and API suite. A push with a newer commit queues a new check for that revision.
+
 ---
 
 ## Roadmap
