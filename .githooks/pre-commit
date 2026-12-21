@@ -13,5 +13,8 @@ fi
 
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
-git -C "$root" checkout-index --all --prefix="$stage/"
-"$python" -I -B "$stage/scripts/ci/run-offline-tests.py"
+tree=$(git -C "$root" write-tree)
+mkdir "$stage/source"
+GIT_INDEX_FILE="$stage/index" git -C "$root" -c core.sparseCheckout=false -c index.sparse=false read-tree "$tree"
+GIT_INDEX_FILE="$stage/index" git -C "$root" -c core.sparseCheckout=false checkout-index --all --prefix="$stage/source/"
+"$python" -I -B "$stage/source/scripts/ci/run-offline-tests.py"
